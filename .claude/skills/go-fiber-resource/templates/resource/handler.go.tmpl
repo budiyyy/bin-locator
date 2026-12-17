@@ -1,0 +1,129 @@
+package httpapi
+
+import (
+	"context"
+
+	"github.com/gofiber/fiber/v2"
+
+	"{{MODULE}}/internal/domain"
+)
+
+// {{ENTITY}}UseCase adalah kebutuhan handler terhadap use case; dipenuhi *usecase.{{ENTITY}}Service.
+type {{ENTITY}}UseCase interface {
+	List(ctx context.Context) ([]domain.{{ENTITY}}, error)
+	Get(ctx context.Context, id int64) (domain.{{ENTITY}}, error)
+	Create(ctx context.Context, in domain.{{ENTITY}}Input) (domain.{{ENTITY}}, error)
+	Update(ctx context.Context, id int64, in domain.{{ENTITY}}Input) (domain.{{ENTITY}}, error)
+	Delete(ctx context.Context, id int64) error
+}
+
+// {{entity}}Request adalah body POST/PUT /{{ROUTE}}.
+// TODO(skill): samakan field & tag json dengan docs/api-contract.md.
+type {{entity}}Request struct {
+	Name string `json:"name"`
+}
+
+func (r {{entity}}Request) toInput() domain.{{ENTITY}}Input {
+	return domain.{{ENTITY}}Input{Name: r.Name}
+}
+
+// {{entity}}Response adalah representasi JSON {{LABEL_LOWER}}.
+// TODO(skill): samakan field & tag json dengan docs/api-contract.md.
+type {{entity}}Response struct {
+	ID        int64  `json:"id"`
+	Name      string `json:"name"`
+	CreatedAt string `json:"created_at"`
+	UpdatedAt string `json:"updated_at"`
+}
+
+func to{{ENTITY}}Response(x domain.{{ENTITY}}) {{entity}}Response {
+	return {{entity}}Response{
+		ID:        x.ID,
+		Name:      x.Name,
+		CreatedAt: formatTime(x.CreatedAt),
+		UpdatedAt: formatTime(x.UpdatedAt),
+	}
+}
+
+const {{entity}}NotFoundMsg = "{{LABEL}} tidak ditemukan"
+
+// {{ENTITY}}Handler menangani endpoint /{{ROUTE}}.
+type {{ENTITY}}Handler struct {
+	uc {{ENTITY}}UseCase
+}
+
+// New{{ENTITY}}Handler membuat {{ENTITY}}Handler.
+func New{{ENTITY}}Handler(uc {{ENTITY}}UseCase) *{{ENTITY}}Handler { return &{{ENTITY}}Handler{uc: uc} }
+
+// Register memasang route /{{ROUTE}} pada r (grup /api/v1 yang sudah diberi middleware akses).
+func (h *{{ENTITY}}Handler) Register(r fiber.Router) {
+	g := r.Group("/{{ROUTE}}")
+	g.Get("/", h.list)
+	g.Post("/", h.create)
+	g.Get("/:id", h.get)
+	g.Put("/:id", h.update)
+	g.Delete("/:id", h.delete)
+}
+
+func (h *{{ENTITY}}Handler) list(c *fiber.Ctx) error {
+	xs, err := h.uc.List(c.UserContext())
+	if err != nil {
+		return err
+	}
+	out := make([]{{entity}}Response, 0, len(xs))
+	for _, x := range xs {
+		out = append(out, to{{ENTITY}}Response(x))
+	}
+	return sendData(c, fiber.StatusOK, out)
+}
+
+func (h *{{ENTITY}}Handler) get(c *fiber.Ctx) error {
+	id, err := paramID(c, {{entity}}NotFoundMsg)
+	if err != nil {
+		return err
+	}
+	x, err := h.uc.Get(c.UserContext(), id)
+	if err != nil {
+		return err
+	}
+	return sendData(c, fiber.StatusOK, to{{ENTITY}}Response(x))
+}
+
+func (h *{{ENTITY}}Handler) create(c *fiber.Ctx) error {
+	var req {{entity}}Request
+	if err := parseBody(c, &req); err != nil {
+		return err
+	}
+	x, err := h.uc.Create(c.UserContext(), req.toInput())
+	if err != nil {
+		return err
+	}
+	return sendData(c, fiber.StatusCreated, to{{ENTITY}}Response(x))
+}
+
+func (h *{{ENTITY}}Handler) update(c *fiber.Ctx) error {
+	id, err := paramID(c, {{entity}}NotFoundMsg)
+	if err != nil {
+		return err
+	}
+	var req {{entity}}Request
+	if err := parseBody(c, &req); err != nil {
+		return err
+	}
+	x, err := h.uc.Update(c.UserContext(), id, req.toInput())
+	if err != nil {
+		return err
+	}
+	return sendData(c, fiber.StatusOK, to{{ENTITY}}Response(x))
+}
+
+func (h *{{ENTITY}}Handler) delete(c *fiber.Ctx) error {
+	id, err := paramID(c, {{entity}}NotFoundMsg)
+	if err != nil {
+		return err
+	}
+	if err := h.uc.Delete(c.UserContext(), id); err != nil {
+		return err
+	}
+	return c.SendStatus(fiber.StatusNoContent)
+}

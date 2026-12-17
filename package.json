@@ -1,0 +1,19 @@
+{
+  "name": "bin-locator-dev",
+  "private": true,
+  "description": "Skrip pengembangan saja (docs/tech.md §6.1): jalankan backend & Android bersamaan.",
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "dev": "concurrently -n backend,android -c blue,green \"npm:dev:backend\" \"npm:dev:android\"",
+    "dev:docker": "concurrently -n docker,android -c cyan,green \"docker compose up --build\" \"npm:dev:android\"",
+    "dev:backend": "node scripts/dev.mjs backend",
+    "dev:android": "node scripts/dev.mjs android",
+    "docker:up": "docker compose up --build",
+    "docker:down": "docker compose down"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

@@ -1,0 +1,77 @@
+package {{PACKAGE}}.ui.component
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import {{PACKAGE}}.R
+import {{PACKAGE}}.ui.theme.Spacing
+
+/** Test tag untuk keadaan layar standar (conventions.md §4.3). */
+object StateTestTags {
+    const val LOADING = "state:loading"
+    const val EMPTY = "state:empty"
+    const val ERROR = "state:error"
+    const val RETRY = "state:retry"
+}
+
+@Composable
+fun LoadingState(modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxSize().testTag(StateTestTags.LOADING), contentAlignment = Alignment.Center) {
+        CircularProgressIndicator()
+    }
+}
+
+@Composable
+fun EmptyState(
+    text: String,
+    modifier: Modifier = Modifier,
+    action: (@Composable () -> Unit)? = null,
+) {
+    Column(
+        modifier = modifier.fillMaxSize().padding(Spacing.xl).testTag(StateTestTags.EMPTY),
+        verticalArrangement = Arrangement.spacedBy(Spacing.lg, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(text, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+        action?.invoke()
+    }
+}
+
+@Composable
+fun ErrorState(
+    message: String,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.fillMaxSize().padding(Spacing.xl).testTag(StateTestTags.ERROR),
+        verticalArrangement = Arrangement.spacedBy(Spacing.lg, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.error,
+            textAlign = TextAlign.Center,
+        )
+        Button(
+            onClick = onRetry,
+            modifier = Modifier.heightIn(min = Spacing.primaryButtonHeight).testTag(StateTestTags.RETRY),
+        ) {
+            Text(stringResource(R.string.common_retry))
+        }
+    }
+}

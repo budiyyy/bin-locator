@@ -1,0 +1,59 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+	"os"
+	"path/filepath"
+
+	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v2/middleware/logger"
+	"github.com/gofiber/fiber/v2/middleware/recover"
+
+	"{{MODULE}}/internal/adapter/httpapi"
+	"{{MODULE}}/internal/adapter/sqlite"
+	"{{MODULE}}/internal/config"
+)
+
+func main() {
+	if err := run(); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func run() error {
+	cfg := config.Load()
+	if err := os.MkdirAll(filepath.Dir(cfg.DBFile), 0o755); err != nil {
+		return fmt.Errorf("buat folder database: %w", err)
+	}
+	db, err := sqlite.Open(cfg.DBFile)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+	if err := db.Migrate(context.Background()); err != nil {
+		return err
+	}
+	// TODO(skill): jalankan seed bila database masih kosong (docs/tech.md §3.5).
+
+	return newApp(db).Listen(":" + cfg.Port)
+}
+
+// newApp adalah composition root: merakit adapter → use case → handler.
+// Dipakai juga oleh test end-to-end (main_test.go) dengan SQLite :memory:.
+func newApp(db *sqlite.DB) *fiber.App {
+	app := fiber.New(fiber.Config{ErrorHandler: httpapi.ErrorHandler, AppName: "bin-locator"})
+	app.Use(recover.New(), logger.New())
+
+	api := app.Group("/api/v1")
+	api.Get("/health", httpapi.Health)
+
+	// TODO(skill): pasang httpapi.RequireAuth + RequireAdmin setelah fitur auth dibuat (docs/tech.md §3.6).
+	admin := api.Group("")
+	_ = admin
+
+	// scaffold:wire — wiring resource ditambahkan di bawah baris ini (lihat output scaffold.py).
+
+	return app
+}

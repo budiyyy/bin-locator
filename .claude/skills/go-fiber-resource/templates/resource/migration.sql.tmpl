@@ -1,0 +1,8 @@
+-- Tabel {{TABLE}} ({{LABEL_LOWER}}).
+-- TODO(skill): sesuaikan kolom, constraint (UNIQUE, CHECK, FK ... ON DELETE RESTRICT) & indeks dengan docs/erd.md.
+CREATE TABLE {{TABLE}} (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    name       TEXT    NOT NULL,
+    created_at TEXT    NOT NULL,
+    updated_at TEXT    NOT NULL
+);

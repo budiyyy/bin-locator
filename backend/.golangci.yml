@@ -1,0 +1,57 @@
+# golangci-lint v2 — menegakkan aturan dependensi clean architecture (docs/tech.md §3.9).
+version: "2"
+
+linters:
+  enable:
+    - depguard
+  settings:
+    depguard:
+      rules:
+        domain:
+          files:
+            - "**/internal/domain/**"
+          deny:
+            - pkg: "bin-locator/backend/internal/usecase"
+              desc: "domain tidak boleh bergantung ke usecase (tech.md §2)"
+            - pkg: "bin-locator/backend/internal/adapter"
+              desc: "domain tidak boleh bergantung ke adapter (tech.md §2)"
+            - pkg: "github.com/gofiber"
+              desc: "Fiber hanya boleh di adapter/httpapi"
+            - pkg: "modernc.org/sqlite"
+              desc: "driver SQLite hanya boleh di adapter/sqlite"
+            - pkg: "database/sql"
+              desc: "SQL hanya boleh di adapter/sqlite"
+            - pkg: "golang.org/x/crypto"
+              desc: "kriptografi hanya di adapter/security"
+        usecase:
+          files:
+            - "**/internal/usecase/**"
+          deny:
+            - pkg: "bin-locator/backend/internal/adapter"
+              desc: "usecase hanya bergantung ke domain & port miliknya (tech.md §2)"
+            - pkg: "github.com/gofiber"
+              desc: "Fiber hanya boleh di adapter/httpapi"
+            - pkg: "modernc.org/sqlite"
+              desc: "driver SQLite hanya boleh di adapter/sqlite"
+            - pkg: "database/sql"
+              desc: "SQL hanya boleh di adapter/sqlite"
+            - pkg: "golang.org/x/crypto"
+              desc: "kriptografi hanya di adapter/security"
+        sqlite:
+          files:
+            - "**/internal/adapter/sqlite/**"
+          deny:
+            - pkg: "bin-locator/backend/internal/adapter/httpapi"
+              desc: "adapter tidak saling bergantung"
+            - pkg: "github.com/gofiber"
+              desc: "Fiber hanya boleh di adapter/httpapi"
+        httpapi:
+          files:
+            - "**/internal/adapter/httpapi/**"
+          deny:
+            - pkg: "bin-locator/backend/internal/adapter/sqlite"
+              desc: "handler memanggil use case, bukan repository"
+            - pkg: "modernc.org/sqlite"
+              desc: "driver SQLite hanya boleh di adapter/sqlite"
+            - pkg: "database/sql"
+              desc: "SQL hanya boleh di adapter/sqlite"

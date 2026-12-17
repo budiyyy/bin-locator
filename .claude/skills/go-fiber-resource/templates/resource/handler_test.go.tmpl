@@ -1,0 +1,135 @@
+package httpapi
+
+import (
+	"context"
+	"testing"
+	"time"
+
+	"github.com/gofiber/fiber/v2"
+
+	"{{MODULE}}/internal/domain"
+)
+
+// fake{{ENTITY}}UseCase meniru use case di memori; validasi memakai aturan domain yang asli.
+type fake{{ENTITY}}UseCase struct {
+	rows   map[int64]domain.{{ENTITY}}
+	nextID int64
+}
+
+var _ {{ENTITY}}UseCase = (*fake{{ENTITY}}UseCase)(nil)
+
+func (f *fake{{ENTITY}}UseCase) List(context.Context) ([]domain.{{ENTITY}}, error) {
+	out := []domain.{{ENTITY}}{}
+	for id := int64(1); id <= f.nextID; id++ {
+		if x, ok := f.rows[id]; ok {
+			out = append(out, x)
+		}
+	}
+	return out, nil
+}
+
+func (f *fake{{ENTITY}}UseCase) Get(_ context.Context, id int64) (domain.{{ENTITY}}, error) {
+	x, ok := f.rows[id]
+	if !ok {
+		return domain.{{ENTITY}}{}, domain.NotFound({{entity}}NotFoundMsg)
+	}
+	return x, nil
+}
+
+func (f *fake{{ENTITY}}UseCase) Create(_ context.Context, in domain.{{ENTITY}}Input) (domain.{{ENTITY}}, error) {
+	in, err := in.Clean()
+	if err != nil {
+		return domain.{{ENTITY}}{}, err
+	}
+	f.nextID++
+	now := time.Date(2026, 12, 16, 8, 30, 0, 0, time.UTC)
+	x := domain.{{ENTITY}}{ID: f.nextID, Name: in.Name, CreatedAt: now, UpdatedAt: now}
+	f.rows[x.ID] = x
+	return x, nil
+}
+
+func (f *fake{{ENTITY}}UseCase) Update(ctx context.Context, id int64, in domain.{{ENTITY}}Input) (domain.{{ENTITY}}, error) {
+	x, err := f.Get(ctx, id)
+	if err != nil {
+		return x, err
+	}
+	if in, err = in.Clean(); err != nil {
+		return domain.{{ENTITY}}{}, err
+	}
+	x.Name = in.Name
+	f.rows[id] = x
+	return x, nil
+}
+
+func (f *fake{{ENTITY}}UseCase) Delete(ctx context.Context, id int64) error {
+	if _, err := f.Get(ctx, id); err != nil {
+		return err
+	}
+	delete(f.rows, id)
+	return nil
+}
+
+func new{{ENTITY}}TestApp() *fiber.App {
+	app := fiber.New(fiber.Config{ErrorHandler: ErrorHandler})
+	New{{ENTITY}}Handler(&fake{{ENTITY}}UseCase{rows: map[int64]domain.{{ENTITY}}{}}).Register(app.Group("/api/v1"))
+	return app
+}
+
+func Test{{ENTITY}}Handler_CRUD(t *testing.T) {
+	app := new{{ENTITY}}TestApp()
+	const base = "/api/v1/{{ROUTE}}"
+
+	status, body := doRequest(t, app, "POST", base, `{"name":"Contoh"}`)
+	if status != 201 {
+		t.Fatalf("POST: ingin 201, dapat %d %v", status, body)
+	}
+	data := body["data"].(map[string]any)
+	if data["name"] != "Contoh" || data["created_at"] != "2026-12-16T08:30:00Z" {
+		t.Fatalf("POST: body %v", data)
+	}
+
+	if status, body = doRequest(t, app, "GET", base, ""); status != 200 || len(body["data"].([]any)) != 1 {
+		t.Fatalf("GET list: %d %v", status, body)
+	}
+	if status, _ = doRequest(t, app, "GET", base+"/1", ""); status != 200 {
+		t.Fatalf("GET id: ingin 200, dapat %d", status)
+	}
+	if status, body = doRequest(t, app, "PUT", base+"/1", `{"name":"Diubah"}`); status != 200 || body["data"].(map[string]any)["name"] != "Diubah" {
+		t.Fatalf("PUT: %d %v", status, body)
+	}
+	if status, _ = doRequest(t, app, "DELETE", base+"/1", ""); status != 204 {
+		t.Fatalf("DELETE: ingin 204, dapat %d", status)
+	}
+	if status, _ = doRequest(t, app, "GET", base+"/1", ""); status != 404 {
+		t.Fatalf("GET setelah DELETE: ingin 404, dapat %d", status)
+	}
+}
+
+func Test{{ENTITY}}Handler_Error(t *testing.T) {
+	app := new{{ENTITY}}TestApp()
+	const base = "/api/v1/{{ROUTE}}"
+
+	t.Run("validasi gagal", func(t *testing.T) {
+		status, body := doRequest(t, app, "POST", base, `{"name":""}`)
+		e := errorOf(t, body)
+		if status != 400 || e["code"] != "VALIDATION_ERROR" {
+			t.Fatalf("dapat %d %v", status, e)
+		}
+		if _, ok := e["fields"].(map[string]any)["name"]; !ok {
+			t.Fatalf("ingin error di field name, dapat %v", e["fields"])
+		}
+	})
+
+	t.Run("body bukan JSON", func(t *testing.T) {
+		if status, _ := doRequest(t, app, "POST", base, `{rusak`); status != 400 {
+			t.Fatalf("ingin 400, dapat %d", status)
+		}
+	})
+
+	t.Run("id tidak ada", func(t *testing.T) {
+		status, body := doRequest(t, app, "GET", base+"/99", "")
+		if e := errorOf(t, body); status != 404 || e["message"] != {{entity}}NotFoundMsg {
+			t.Fatalf("dapat %d %v", status, e)
+		}
+	})
+}

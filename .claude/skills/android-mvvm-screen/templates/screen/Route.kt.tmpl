@@ -1,0 +1,32 @@
+package {{PACKAGE}}.feature.{{FEATURE_PKG}}
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+
+/** Satu-satunya composable yang menyentuh ViewModel (conventions.md §2.1). */
+@Composable
+fun {{SCREEN}}Route(
+    onNavigateToDetail: (Long) -> Unit,
+    viewModel: {{SCREEN}}ViewModel = hiltViewModel(),
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    LaunchedEffect(viewModel, lifecycleOwner) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            viewModel.effects.collect { effect ->
+                when (effect) {
+                    is {{SCREEN}}Effect.NavigateToDetail -> onNavigateToDetail(effect.id)
+                }
+            }
+        }
+    }
+
+    {{SCREEN}}Screen(state = state, onAction = viewModel::onAction)
+}

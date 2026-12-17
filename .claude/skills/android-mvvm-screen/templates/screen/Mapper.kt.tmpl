@@ -1,0 +1,10 @@
+package {{PACKAGE}}.data.mapper
+
+import {{PACKAGE}}.data.remote.dto.{{ENTITY}}Dto
+import {{PACKAGE}}.domain.model.{{ENTITY}}
+
+// TODO(skill): petakan semua field.
+fun {{ENTITY}}Dto.toDomain(): {{ENTITY}} = {{ENTITY}}(
+    id = id,
+    name = name,
+)

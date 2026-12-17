@@ -1,0 +1,13 @@
+package {{PACKAGE}}.domain.usecase
+
+import {{PACKAGE}}.domain.error.DomainResult
+import {{PACKAGE}}.domain.model.{{ENTITY}}
+import {{PACKAGE}}.domain.repository.{{ENTITY}}Repository
+import javax.inject.Inject
+
+class {{USECASE}}UseCase @Inject constructor(
+    private val repository: {{ENTITY}}Repository,
+) {
+    // TODO(skill): sesuaikan parameter & tipe kembalian; tambahkan logika bila ada (lalu buat test-nya).
+    suspend operator fun invoke(): DomainResult<List<{{ENTITY}}>> = repository.getAll()
+}

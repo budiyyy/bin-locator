@@ -1,0 +1,35 @@
+package main
+
+import (
+	"context"
+	"net/http/httptest"
+	"testing"
+
+	"github.com/gofiber/fiber/v2"
+
+	"{{MODULE}}/internal/adapter/sqlite"
+)
+
+// newTestApp merakit aplikasi lengkap di atas SQLite :memory: untuk test end-to-end.
+func newTestApp(t *testing.T) *fiber.App {
+	t.Helper()
+	db, err := sqlite.Open(":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	if err := db.Migrate(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	return newApp(db)
+}
+
+func TestHealthEndToEnd(t *testing.T) {
+	resp, err := newTestApp(t).Test(httptest.NewRequest("GET", "/api/v1/health", nil), -1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if resp.StatusCode != 200 {
+		t.Fatalf("ingin 200, dapat %d", resp.StatusCode)
+	}
+}

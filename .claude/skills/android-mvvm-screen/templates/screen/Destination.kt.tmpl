@@ -1,0 +1,22 @@
+package {{PACKAGE}}.feature.{{FEATURE_PKG}}
+
+import androidx.navigation.NavController
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavOptions
+import androidx.navigation.compose.composable
+import kotlinx.serialization.Serializable
+
+// TODO(skill): ubah menjadi `data class {{SCREEN}}Destination(val id: Long)` bila layar butuh argumen,
+// lalu baca di ViewModel dengan savedStateHandle.toRoute<{{SCREEN}}Destination>().
+@Serializable
+data object {{SCREEN}}Destination
+
+fun NavGraphBuilder.{{screenVar}}Screen(onNavigateToDetail: (Long) -> Unit) {
+    composable<{{SCREEN}}Destination> {
+        {{SCREEN}}Route(onNavigateToDetail = onNavigateToDetail)
+    }
+}
+
+fun NavController.navigateTo{{SCREEN}}(navOptions: NavOptions? = null) {
+    navigate({{SCREEN}}Destination, navOptions)
+}

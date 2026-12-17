@@ -1,0 +1,23 @@
+package {{PACKAGE}}.feature.{{FEATURE_PKG}}
+
+import {{PACKAGE}}.domain.model.{{ENTITY}}
+import {{PACKAGE}}.ui.text.UiText
+
+// TODO(skill): sesuaikan state, action & effect dengan docs/ui-checklist.md (layar {{SCREEN}}).
+
+data class {{SCREEN}}UiState(
+    val isLoading: Boolean = true,
+    val items: List<{{ENTITY}}> = emptyList(),
+    val error: UiText? = null,
+)
+
+/** Input dari pengguna — dinamai sebagai peristiwa lampau. */
+sealed interface {{SCREEN}}Action {
+    data object RetryClicked : {{SCREEN}}Action
+    data class ItemClicked(val id: Long) : {{SCREEN}}Action
+}
+
+/** Kejadian sekali jalan — dinamai sebagai perintah. Tidak disimpan di UiState. */
+sealed interface {{SCREEN}}Effect {
+    data class NavigateToDetail(val id: Long) : {{SCREEN}}Effect
+}

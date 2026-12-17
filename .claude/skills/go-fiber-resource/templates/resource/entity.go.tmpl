@@ -1,0 +1,38 @@
+package domain
+
+import (
+	"strings"
+	"time"
+	"unicode/utf8"
+)
+
+// {{ENTITY}} adalah entitas {{LABEL_LOWER}}.
+// TODO(skill): sesuaikan field dengan docs/erd.md (tabel {{TABLE}}).
+type {{ENTITY}} struct {
+	ID        int64
+	Name      string
+	CreatedAt time.Time
+	UpdatedAt time.Time
+}
+
+// {{ENTITY}}Input berisi field {{LABEL_LOWER}} yang bisa diisi lewat API (POST/PUT).
+// TODO(skill): sesuaikan field dengan body request di docs/api-contract.md.
+type {{ENTITY}}Input struct {
+	Name string
+}
+
+// Clean merapikan input (trim, huruf besar untuk kode, dst.) lalu memeriksa aturan field
+// di docs/api-contract.md §2.6. Mengembalikan VALIDATION_ERROR bila ada field yang salah.
+func (in {{ENTITY}}Input) Clean() ({{ENTITY}}Input, error) {
+	in.Name = strings.TrimSpace(in.Name)
+
+	errs := FieldErrors{}
+	// TODO(skill): sesuaikan aturan validasi dengan docs/api-contract.md §2.6.
+	switch n := utf8.RuneCountInString(in.Name); {
+	case n == 0:
+		errs.Add("name", "Nama wajib diisi")
+	case n > 100:
+		errs.Add("name", "Nama maksimal 100 karakter")
+	}
+	return in, errs.Err()
+}

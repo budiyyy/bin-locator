@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bin Locator</string>
+
+    <!-- Bersama -->
+    <string name="common_retry">Coba lagi</string>
+    <string name="common_back">Kembali</string>
+    <string name="common_cancel">Batal</string>
+    <string name="common_save">Simpan</string>
+    <string name="common_delete">Hapus</string>
+    <string name="common_ok">OK</string>
+    <string name="common_required_label">%1$s *</string>
+    <string name="common_cannot_delete">Tidak bisa dihapus</string>
+    <string name="common_discard_title">Buang perubahan?</string>
+    <string name="common_discard_text">Perubahan yang belum disimpan akan hilang.</string>
+    <string name="common_discard_confirm">Buang</string>
+    <string name="common_loading">Memuat…</string>
+
+    <!-- Error -->
+    <string name="error_network">Tidak dapat terhubung ke server. Periksa koneksi Anda.</string>
+    <string name="error_session_expired">Sesi berakhir, silakan login lagi</string>
+    <string name="error_unknown">Terjadi kesalahan. Coba lagi.</string>
+    <string name="error_required">Wajib diisi</string>
+    <string name="error_no_spaces">Tidak boleh berisi spasi</string>
+    <string name="error_max_length">Maksimal %1$d karakter</string>
+    <string name="error_level_range">Level harus angka 1–99</string>
+    <string name="error_grid_range">Harus angka 0–199</string>
+    <string name="error_size_range">Harus angka 1–200 dan tidak melewati sel 199</string>
+    <string name="error_code_format">Hanya huruf A–Z dan angka</string>
+    <string name="error_username_format">3–30 karakter: a–z, 0–9, titik, garis bawah, atau strip</string>
+    <string name="error_password_length">Password 8–72 karakter</string>
+
+    <!-- Lokasi & peran -->
+    <string name="location_a11y">Zona %1$s, Rak %2$s, Level %3$d</string>
+    <string name="role_admin">Admin</string>
+    <string name="role_picker">Picker</string>
+
+    <!-- Navigasi admin -->
+    <string name="nav_search">Cari</string>
+    <string name="nav_items">Barang</string>
+    <string name="nav_locations">Lokasi</string>
+    <string name="nav_users">Pengguna</string>
+
+    <!-- Login (F1) -->
+    <string name="login_title">Bin Locator</string>
+    <string name="login_subtitle">Masuk untuk mencari lokasi barang</string>
+    <string name="login_username">Username</string>
+    <string name="login_password">Password</string>
+    <string name="login_submit">Masuk</string>
+    <string name="login_show_password">Tampilkan password</string>
+    <string name="login_hide_password">Sembunyikan password</string>
+
+    <!-- Cari (F2, F9) -->
+    <string name="search_title">Cari barang</string>
+    <string name="search_placeholder">Cari nama atau SKU</string>
+    <string name="search_clear">Hapus teks</string>
+    <string name="search_scan">Scan</string>
+    <string name="search_hint">Ketik nama/SKU atau tekan Scan</string>
+    <string name="search_not_found">Barang tidak ditemukan. Periksa ejaan atau coba scan barcode.</string>
+    <string name="search_account_menu">Menu akun</string>
+    <string name="search_logout">Keluar</string>
+    <string name="search_logout_title">Keluar dari aplikasi?</string>
+    <string name="search_logout_text">Anda perlu login lagi untuk memakai aplikasi.</string>
+
+    <!-- Scan (F3) -->
+    <string name="scan_title">Scan barcode</string>
+    <string name="scan_permission_rationale">Kamera dipakai untuk memindai barcode barang</string>
+    <string name="scan_permission_grant">Izinkan kamera</string>
+    <string name="scan_permission_denied">Izin kamera ditolak. Aktifkan izin kamera di Pengaturan untuk memindai barcode.</string>
+    <string name="scan_open_settings">Buka Pengaturan</string>
+    <string name="scan_guide">Arahkan kamera ke barcode</string>
+    <string name="scan_torch_on">Nyalakan senter</string>
+    <string name="scan_torch_off">Matikan senter</string>
+    <string name="scan_close">Tutup</string>
+    <string name="scan_again">Scan lagi</string>
+    <string name="scan_search_manual">Cari manual</string>
+    <string name="scan_looking_up">Mencari barang…</string>
+
+    <!-- Detail + denah (F4, F5) -->
+    <string name="detail_zone_label">Zona %1$s</string>
+    <string name="detail_rack_label">Rak %1$s</string>
+    <string name="detail_level_label">Level %1$d</string>
+    <string name="detail_sku">SKU: %1$s</string>
+    <string name="detail_barcode">Barcode: %1$s</string>
+    <string name="detail_route_summary">Menuju Zona %1$s → Rak %2$s → Level %3$d</string>
+    <string name="detail_level_note">Level ditampilkan di atas, tidak di denah</string>
+    <string name="detail_map_title">Denah</string>
+    <string name="map_reset">Reset tampilan</string>
+    <string name="map_empty">Denah belum tersedia</string>
+    <string name="map_a11y">Denah gudang dengan %1$d zona</string>
+    <string name="map_target_a11y">Denah gudang. Tujuan: zona %1$s, rak %2$s</string>
+
+    <!-- Admin › Barang (F6) -->
+    <string name="item_list_title">Barang</string>
+    <string name="item_list_search_placeholder">Cari SKU, nama, atau barcode</string>
+    <string name="item_list_add">Tambah barang</string>
+    <string name="item_list_empty">Belum ada barang</string>
+    <string name="item_list_no_match">Tidak ada barang yang cocok dengan filter</string>
+    <string name="item_list_filter_zone">Zona</string>
+    <string name="item_list_filter_rack">Rak</string>
+    <string name="item_list_filter_all_zones">Semua zona</string>
+    <string name="item_list_filter_all_racks">Semua rak</string>
+
+    <string name="item_form_title_new">Tambah barang</string>
+    <string name="item_form_title_edit">Ubah barang</string>
+    <string name="item_form_sku">SKU</string>
+    <string name="item_form_name">Nama</string>
+    <string name="item_form_barcode">Barcode</string>
+    <string name="item_form_scan_barcode">Isi barcode lewat scan</string>
+    <string name="item_form_zone">Zona</string>
+    <string name="item_form_rack">Rak</string>
+    <string name="item_form_level">Level</string>
+    <string name="item_form_location_preview">Lokasi: %1$s</string>
+    <string name="item_form_location_incomplete">Lokasi: pilih zona, rak, dan level</string>
+    <string name="item_form_saved">Barang disimpan</string>
+    <string name="item_form_deleted">Barang dihapus</string>
+    <string name="item_form_delete_title">Hapus barang?</string>
+    <string name="item_form_delete_text">Hapus barang \"%1$s\"? Tindakan ini tidak bisa dibatalkan.</string>
+
+    <!-- Admin › Zona & Rak (F7) -->
+    <string name="zone_list_title">Zona &amp; Rak</string>
+    <string name="zone_list_add">Tambah zona</string>
+    <string name="zone_list_empty">Belum ada zona</string>
+    <string name="zone_list_rack_count">%1$d rak</string>
+    <string name="zone_list_map_title">Pratinjau denah</string>
+
+    <string name="zone_form_title_new">Tambah zona</string>
+    <string name="zone_form_title_edit">Zona %1$s</string>
+    <string name="zone_form_code">Kode</string>
+    <string name="zone_form_name">Nama</string>
+    <string name="zone_form_x">Posisi X</string>
+    <string name="zone_form_y">Posisi Y</string>
+    <string name="zone_form_width">Lebar</string>
+    <string name="zone_form_height">Tinggi</string>
+    <string name="zone_form_preview">Pratinjau denah</string>
+    <string name="zone_form_overlap">Area bertumpuk dengan zona %1$s (ditandai merah)</string>
+    <string name="zone_form_racks">Rak di zona ini</string>
+    <string name="zone_form_racks_empty">Belum ada rak di zona ini</string>
+    <string name="zone_form_add_rack">Tambah rak</string>
+    <string name="zone_form_rack_item_count">%1$d barang</string>
+    <string name="zone_form_saved">Zona disimpan</string>
+    <string name="zone_form_deleted">Zona dihapus</string>
+    <string name="zone_form_delete_title">Hapus zona?</string>
+    <string name="zone_form_delete_text">Hapus zona %1$s (%2$s)? Tindakan ini tidak bisa dibatalkan.</string>
+
+    <string name="rack_form_title_new">Tambah rak</string>
+    <string name="rack_form_title_edit">Rak %1$s</string>
+    <string name="rack_form_zone">Zona</string>
+    <string name="rack_form_code">Kode</string>
+    <string name="rack_form_x">Posisi X</string>
+    <string name="rack_form_y">Posisi Y</string>
+    <string name="rack_form_pick_hint">Ketuk sel di dalam zona terpilih untuk memilih posisi. Sel yang sudah terisi rak lain ditandai.</string>
+    <string name="rack_form_cell_outside">Pilih sel di dalam area zona %1$s</string>
+    <string name="rack_form_cell_occupied">Sel (%1$d,%2$d) sudah ditempati rak %3$s</string>
+    <string name="rack_form_saved">Rak disimpan</string>
+    <string name="rack_form_deleted">Rak dihapus</string>
+    <string name="rack_form_delete_title">Hapus rak?</string>
+    <string name="rack_form_delete_text">Hapus rak %1$s? Tindakan ini tidak bisa dibatalkan.</string>
+
+    <!-- Admin › Pengguna (F8) -->
+    <string name="user_list_title">Pengguna</string>
+    <string name="user_list_add">Tambah pengguna</string>
+    <string name="user_list_empty">Belum ada pengguna</string>
+    <string name="user_list_filter_all">Semua</string>
+    <string name="user_list_filter_active">Aktif</string>
+    <string name="user_list_filter_inactive">Nonaktif</string>
+    <string name="user_list_status_active">Aktif</string>
+    <string name="user_list_status_inactive">Nonaktif</string>
+
+    <string name="user_form_title_new">Tambah pengguna</string>
+    <string name="user_form_title_edit">Ubah pengguna</string>
+    <string name="user_form_username">Username</string>
+    <string name="user_form_name">Nama</string>
+    <string name="user_form_password">Password</string>
+    <string name="user_form_change_password">Ganti password (opsional)</string>
+    <string name="user_form_password_hint">Kosongkan bila password tidak diganti</string>
+    <string name="user_form_role">Peran</string>
+    <string name="user_form_active">Aktif</string>
+    <string name="user_form_self_hint">Anda tidak bisa mengubah peran atau menonaktifkan akun sendiri</string>
+    <string name="user_form_deactivate_title">Nonaktifkan akun?</string>
+    <string name="user_form_deactivate_text">Nonaktifkan akun %1$s? Pengguna akan langsung keluar dari aplikasi.</string>
+    <string name="user_form_deactivate_confirm">Nonaktifkan</string>
+    <string name="user_form_saved">Pengguna disimpan</string>
+</resources>

@@ -1,0 +1,20 @@
+package {{PACKAGE}}.data.repository
+
+import {{PACKAGE}}.data.mapper.toDomain
+import {{PACKAGE}}.data.remote.BinLocatorApi
+import {{PACKAGE}}.data.remote.safeApiCall
+import {{PACKAGE}}.domain.error.DomainResult
+import {{PACKAGE}}.domain.model.{{ENTITY}}
+import {{PACKAGE}}.domain.repository.{{ENTITY}}Repository
+import javax.inject.Inject
+
+class {{ENTITY}}RepositoryImpl @Inject constructor(
+    private val api: BinLocatorApi,
+) : {{ENTITY}}Repository {
+
+    // TODO(skill): tambahkan endpoint di BinLocatorApi (di bawah 'scaffold:api'):
+    //   @GET("{{ROUTE}}") suspend fun get{{ENTITIES}}(): DataResponse<List<{{ENTITY}}Dto>>
+    override suspend fun getAll(): DomainResult<List<{{ENTITY}}>> = safeApiCall {
+        api.get{{ENTITIES}}().data.map { it.toDomain() }
+    }
+}

@@ -1,0 +1,37 @@
+package usecase
+
+import (
+	"context"
+	"errors"
+	"time"
+
+	"{{MODULE}}/internal/domain"
+)
+
+// Port lintas fitur. Port repository didefinisikan di file fiturnya (mis. ItemRepository di item.go).
+// TODO(skill): tambahkan PasswordHasher dan TokenGenerator saat fitur auth dibuat (docs/tech.md §3.6).
+
+// Clock memberi waktu sekarang; diganti jam tetap di test.
+type Clock interface {
+	Now() time.Time
+}
+
+// SystemClock adalah Clock yang memakai jam sistem (UTC).
+type SystemClock struct{}
+
+// Now mengembalikan waktu sekarang dalam UTC.
+func (SystemClock) Now() time.Time { return time.Now().UTC() }
+
+// TxManager menjalankan fn dalam satu transaksi. Repository yang dipanggil dengan ctx milik fn
+// otomatis memakai transaksi tersebut.
+type TxManager interface {
+	WithinTx(ctx context.Context, fn func(ctx context.Context) error) error
+}
+
+// notFoundIf mengubah domain.ErrNoRecord menjadi NOT_FOUND dengan pesan msg; error lain diteruskan.
+func notFoundIf(err error, msg string) error {
+	if errors.Is(err, domain.ErrNoRecord) {
+		return domain.NotFound(msg)
+	}
+	return err
+}

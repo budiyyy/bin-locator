@@ -1,0 +1,59 @@
+package sqlite
+
+import (
+	"context"
+	"errors"
+	"testing"
+	"time"
+
+	"{{MODULE}}/internal/domain"
+)
+
+func Test{{ENTITY}}Repo_CRUD(t *testing.T) {
+	repo := New{{ENTITY}}Repo(newTestDB(t))
+	ctx := context.Background()
+	now := time.Date(2026, 12, 16, 8, 30, 0, 0, time.UTC)
+
+	// TODO(skill): isi semua field wajib sesuai migrasi.
+	created, err := repo.Create(ctx, domain.{{ENTITY}}Input{Name: "Contoh"}, now)
+	if err != nil {
+		t.Fatalf("create: %v", err)
+	}
+	if created.ID == 0 || created.Name != "Contoh" || !created.CreatedAt.Equal(now) {
+		t.Fatalf("create: dapat %+v", created)
+	}
+
+	got, err := repo.FindByID(ctx, created.ID)
+	if err != nil || got != created {
+		t.Fatalf("find: dapat %+v, %v", got, err)
+	}
+
+	later := now.Add(time.Hour)
+	updated, err := repo.Update(ctx, created.ID, domain.{{ENTITY}}Input{Name: "Diubah"}, later)
+	if err != nil || updated.Name != "Diubah" || !updated.UpdatedAt.Equal(later) || !updated.CreatedAt.Equal(now) {
+		t.Fatalf("update: dapat %+v, %v", updated, err)
+	}
+
+	list, err := repo.List(ctx)
+	if err != nil || len(list) != 1 {
+		t.Fatalf("list: dapat %d baris, %v", len(list), err)
+	}
+
+	if err := repo.Delete(ctx, created.ID); err != nil {
+		t.Fatalf("delete: %v", err)
+	}
+	if _, err := repo.FindByID(ctx, created.ID); !errors.Is(err, domain.ErrNoRecord) {
+		t.Fatalf("setelah delete ingin ErrNoRecord, dapat %v", err)
+	}
+}
+
+func Test{{ENTITY}}Repo_IDTidakAda(t *testing.T) {
+	repo := New{{ENTITY}}Repo(newTestDB(t))
+	ctx := context.Background()
+	if _, err := repo.Update(ctx, 999, domain.{{ENTITY}}Input{Name: "x"}, time.Now()); !errors.Is(err, domain.ErrNoRecord) {
+		t.Fatalf("update: ingin ErrNoRecord, dapat %v", err)
+	}
+	if err := repo.Delete(ctx, 999); !errors.Is(err, domain.ErrNoRecord) {
+		t.Fatalf("delete: ingin ErrNoRecord, dapat %v", err)
+	}
+}

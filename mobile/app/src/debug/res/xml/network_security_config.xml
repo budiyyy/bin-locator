@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug: HTTP tanpa TLS diizinkan untuk backend lokal (emulator 10.5.58.28 / HP di LAN). -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

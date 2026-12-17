@@ -1,0 +1,109 @@
+package sqlite
+
+import (
+	"context"
+	"time"
+
+	"{{MODULE}}/internal/domain"
+	"{{MODULE}}/internal/usecase"
+)
+
+var _ usecase.{{ENTITY}}Repository = (*{{ENTITY}}Repo)(nil)
+
+// {{ENTITY}}Repo mengimplementasikan usecase.{{ENTITY}}Repository di atas tabel {{TABLE}}.
+type {{ENTITY}}Repo struct {
+	db *DB
+}
+
+// New{{ENTITY}}Repo membuat {{ENTITY}}Repo.
+func New{{ENTITY}}Repo(db *DB) *{{ENTITY}}Repo { return &{{ENTITY}}Repo{db: db} }
+
+// TODO(skill): sinkronkan kolom dengan migrasi & docs/erd.md (urutan harus sama dengan scan{{ENTITY}}).
+const {{entity}}Columns = `id, name, created_at, updated_at`
+
+func scan{{ENTITY}}(s interface{ Scan(dest ...any) error }) (domain.{{ENTITY}}, error) {
+	var x domain.{{ENTITY}}
+	var created, updated string
+	if err := s.Scan(&x.ID, &x.Name, &created, &updated); err != nil {
+		return domain.{{ENTITY}}{}, translateErr(err)
+	}
+	var err error
+	if x.CreatedAt, err = parseTime(created); err != nil {
+		return domain.{{ENTITY}}{}, err
+	}
+	if x.UpdatedAt, err = parseTime(updated); err != nil {
+		return domain.{{ENTITY}}{}, err
+	}
+	return x, nil
+}
+
+// List mengembalikan semua baris, urut id.
+func (r *{{ENTITY}}Repo) List(ctx context.Context) ([]domain.{{ENTITY}}, error) {
+	rows, err := r.db.conn(ctx).QueryContext(ctx, `SELECT `+{{entity}}Columns+` FROM {{TABLE}} ORDER BY id`)
+	if err != nil {
+		return nil, translateErr(err)
+	}
+	defer rows.Close()
+
+	out := []domain.{{ENTITY}}{}
+	for rows.Next() {
+		x, err := scan{{ENTITY}}(rows)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, x)
+	}
+	return out, translateErr(rows.Err())
+}
+
+// FindByID mengembalikan domain.ErrNoRecord bila id tidak ada.
+func (r *{{ENTITY}}Repo) FindByID(ctx context.Context, id int64) (domain.{{ENTITY}}, error) {
+	row := r.db.conn(ctx).QueryRowContext(ctx, `SELECT `+{{entity}}Columns+` FROM {{TABLE}} WHERE id = ?`, id)
+	return scan{{ENTITY}}(row)
+}
+
+// Create menyimpan baris baru lalu membacanya kembali.
+func (r *{{ENTITY}}Repo) Create(ctx context.Context, in domain.{{ENTITY}}Input, now time.Time) (domain.{{ENTITY}}, error) {
+	ts := formatTime(now)
+	res, err := r.db.conn(ctx).ExecContext(ctx,
+		`INSERT INTO {{TABLE}} (name, created_at, updated_at) VALUES (?, ?, ?)`,
+		in.Name, ts, ts)
+	if err != nil {
+		return domain.{{ENTITY}}{}, translateErr(err)
+	}
+	id, err := res.LastInsertId()
+	if err != nil {
+		return domain.{{ENTITY}}{}, err
+	}
+	return r.FindByID(ctx, id)
+}
+
+// Update mengganti seluruh field; domain.ErrNoRecord bila id tidak ada.
+func (r *{{ENTITY}}Repo) Update(ctx context.Context, id int64, in domain.{{ENTITY}}Input, now time.Time) (domain.{{ENTITY}}, error) {
+	res, err := r.db.conn(ctx).ExecContext(ctx,
+		`UPDATE {{TABLE}} SET name = ?, updated_at = ? WHERE id = ?`,
+		in.Name, formatTime(now), id)
+	if err != nil {
+		return domain.{{ENTITY}}{}, translateErr(err)
+	}
+	if n, err := res.RowsAffected(); err != nil {
+		return domain.{{ENTITY}}{}, err
+	} else if n == 0 {
+		return domain.{{ENTITY}}{}, domain.ErrNoRecord
+	}
+	return r.FindByID(ctx, id)
+}
+
+// Delete menghapus baris; domain.ErrNoRecord bila id tidak ada.
+func (r *{{ENTITY}}Repo) Delete(ctx context.Context, id int64) error {
+	res, err := r.db.conn(ctx).ExecContext(ctx, `DELETE FROM {{TABLE}} WHERE id = ?`, id)
+	if err != nil {
+		return translateErr(err)
+	}
+	if n, err := res.RowsAffected(); err != nil {
+		return err
+	} else if n == 0 {
+		return domain.ErrNoRecord
+	}
+	return nil
+}

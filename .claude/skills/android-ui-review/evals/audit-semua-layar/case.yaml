@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: audit-semua-layar
+expected_outcome: |
+  Laporan lintas layar: tabel ringkasan layar × jumlah temuan Tinggi/Sedang/Rendah, pola berulang lintas layar, daftar prioritas, berdasarkan scan ui_lint dan pembacaan kode; audit visual disebut dilakukan atau belum.

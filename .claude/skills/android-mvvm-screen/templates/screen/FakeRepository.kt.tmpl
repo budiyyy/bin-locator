@@ -1,0 +1,17 @@
+package {{PACKAGE}}.domain.repository
+
+import {{PACKAGE}}.domain.error.DomainResult
+import {{PACKAGE}}.domain.model.{{ENTITY}}
+
+/** Fake untuk test :domain dan :app (testFixtures). Atur hasil lewat properti, cek jumlah panggilan. */
+class Fake{{ENTITY}}Repository : {{ENTITY}}Repository {
+
+    var getAllResult: DomainResult<List<{{ENTITY}}>> = DomainResult.Success(emptyList())
+    var getAllCalls: Int = 0
+        private set
+
+    override suspend fun getAll(): DomainResult<List<{{ENTITY}}>> {
+        getAllCalls++
+        return getAllResult
+    }
+}

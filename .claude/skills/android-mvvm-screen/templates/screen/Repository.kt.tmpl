@@ -1,0 +1,9 @@
+package {{PACKAGE}}.domain.repository
+
+import {{PACKAGE}}.domain.error.DomainResult
+import {{PACKAGE}}.domain.model.{{ENTITY}}
+
+interface {{ENTITY}}Repository {
+    // TODO(skill): tambahkan method lain yang dibutuhkan use case (getById, save, delete, ...).
+    suspend fun getAll(): DomainResult<List<{{ENTITY}}>>
+}

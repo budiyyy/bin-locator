@@ -1,0 +1,7 @@
+data/
+.env
+*.exe
+*.db
+*.db-*
+Dockerfile
+.dockerignore

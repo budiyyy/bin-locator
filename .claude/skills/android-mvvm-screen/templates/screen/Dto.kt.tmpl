@@ -1,0 +1,11 @@
+package {{PACKAGE}}.data.remote.dto
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+// TODO(skill): samakan field & @SerialName dengan docs/api-contract.md (snake_case).
+@Serializable
+data class {{ENTITY}}Dto(
+    @SerialName("id") val id: Long,
+    @SerialName("name") val name: String,
+)

@@ -1,0 +1,41 @@
+package domain
+
+import (
+	"errors"
+	"strings"
+	"testing"
+)
+
+func Test{{ENTITY}}InputClean(t *testing.T) {
+	// TODO(skill): tambahkan kasus untuk setiap aturan field baru.
+	t.Run("valid dan di-trim", func(t *testing.T) {
+		got, err := {{ENTITY}}Input{Name: "  Contoh  "}.Clean()
+		if err != nil {
+			t.Fatalf("ingin valid, dapat %v", err)
+		}
+		if got.Name != "Contoh" {
+			t.Fatalf("ingin di-trim, dapat %q", got.Name)
+		}
+	})
+
+	invalid := []struct {
+		name  string
+		in    {{ENTITY}}Input
+		field string
+	}{
+		{"nama kosong", {{ENTITY}}Input{Name: "   "}, "name"},
+		{"nama terlalu panjang", {{ENTITY}}Input{Name: strings.Repeat("a", 101)}, "name"},
+	}
+	for _, tt := range invalid {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := tt.in.Clean()
+			var de *Error
+			if !errors.As(err, &de) || de.Code != CodeValidation {
+				t.Fatalf("ingin VALIDATION_ERROR, dapat %v", err)
+			}
+			if _, ok := de.Fields[tt.field]; !ok {
+				t.Fatalf("ingin error di field %q, dapat %v", tt.field, de.Fields)
+			}
+		})
+	}
+}

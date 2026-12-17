@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: polish-user-list
+expected_outcome: |
+  Layar feature/admin/users diperbaiki secara visual (hierarki, chip peran/status, keadaan kosong, jarak) memakai token Spacing, MaterialTheme dan strings.xml; ui_lint tidak menemukan error baru; kompilasi/test dijalankan dan hasilnya dilaporkan.

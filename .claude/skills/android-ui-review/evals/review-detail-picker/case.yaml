@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: review-detail-picker
+expected_outcome: |
+  Laporan review berbahasa Indonesia untuk feature/detail mengikuti template skill, berisi temuan berprioritas dengan lokasi file:baris, dampak ke picker, usulan konkret, status ui-checklist §4, dan tanpa perubahan kode.

@@ -1,0 +1,89 @@
+package {{PACKAGE}}.feature.{{FEATURE_PKG}}
+
+import app.cash.turbine.test
+import {{PACKAGE}}.R
+import {{PACKAGE}}.domain.error.DomainError
+import {{PACKAGE}}.domain.error.DomainResult
+import {{PACKAGE}}.domain.model.{{ENTITY}}
+import {{PACKAGE}}.domain.repository.Fake{{ENTITY}}Repository
+import {{PACKAGE}}.domain.usecase.{{USECASE}}UseCase
+import {{PACKAGE}}.testing.MainDispatcherRule
+import {{PACKAGE}}.ui.text.UiText
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Rule
+import org.junit.Test
+
+class {{SCREEN}}ViewModelTest {
+
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private val repository = Fake{{ENTITY}}Repository()
+
+    private fun viewModel() = {{SCREEN}}ViewModel({{USECASE}}UseCase(repository))
+
+    // TODO(skill): isi contoh {{ENTITY}} yang realistis.
+    private val sample = {{ENTITY}}(id = 1, name = "Contoh")
+
+    @Test
+    fun `data tersedia menampilkan daftar`() = runTest {
+        repository.getAllResult = DomainResult.Success(listOf(sample))
+
+        val vm = viewModel()
+        advanceUntilIdle()
+
+        with(vm.uiState.value) {
+            assertFalse(isLoading)
+            assertEquals(listOf(sample), items)
+            assertNull(error)
+        }
+    }
+
+    @Test
+    fun `gagal jaringan menampilkan pesan koneksi`() = runTest {
+        repository.getAllResult = DomainResult.Failure(DomainError.Network)
+
+        val vm = viewModel()
+        advanceUntilIdle()
+
+        assertEquals(UiText.Res(R.string.error_network), vm.uiState.value.error)
+    }
+
+    @Test
+    fun `pesan server ditampilkan apa adanya`() = runTest {
+        repository.getAllResult = DomainResult.Failure(DomainError.Server("Terjadi kesalahan pada server"))
+
+        val vm = viewModel()
+        advanceUntilIdle()
+
+        assertEquals(UiText.Dynamic("Terjadi kesalahan pada server"), vm.uiState.value.error)
+    }
+
+    @Test
+    fun `RetryClicked memuat ulang`() = runTest {
+        repository.getAllResult = DomainResult.Failure(DomainError.Network)
+        val vm = viewModel()
+        advanceUntilIdle()
+
+        repository.getAllResult = DomainResult.Success(listOf(sample))
+        vm.onAction({{SCREEN}}Action.RetryClicked)
+        advanceUntilIdle()
+
+        assertEquals(2, repository.getAllCalls)
+        assertEquals(listOf(sample), vm.uiState.value.items)
+        assertNull(vm.uiState.value.error)
+    }
+
+    @Test
+    fun `ItemClicked mengirim effect navigasi`() = runTest {
+        val vm = viewModel()
+        vm.effects.test {
+            vm.onAction({{SCREEN}}Action.ItemClicked(7))
+            assertEquals({{SCREEN}}Effect.NavigateToDetail(7), awaitItem())
+        }
+    }
+}

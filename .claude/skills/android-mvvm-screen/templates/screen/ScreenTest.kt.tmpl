@@ -1,0 +1,56 @@
+package {{PACKAGE}}.feature.{{FEATURE_PKG}}
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import {{PACKAGE}}.domain.model.{{ENTITY}}
+import {{PACKAGE}}.ui.component.StateTestTags
+import {{PACKAGE}}.ui.text.UiText
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+
+// Nama test di androidTest tanpa spasi (tidak didukung runtime Android lama), lihat conventions.md §3.
+class {{SCREEN}}ScreenTest {
+
+    @get:Rule
+    val rule = createComposeRule()
+
+    private val actions = mutableListOf<{{SCREEN}}Action>()
+
+    private fun show(state: {{SCREEN}}UiState) {
+        rule.setContent { {{SCREEN}}Screen(state = state, onAction = { actions += it }) }
+    }
+
+    @Test
+    fun memuat_menampilkanIndikator() {
+        show({{SCREEN}}UiState(isLoading = true))
+        rule.onNodeWithTag(StateTestTags.LOADING).assertIsDisplayed()
+    }
+
+    @Test
+    fun kosong_menampilkanEmptyState() {
+        show({{SCREEN}}UiState(isLoading = false))
+        rule.onNodeWithTag(StateTestTags.EMPTY).assertIsDisplayed()
+    }
+
+    @Test
+    fun error_menampilkanPesan_danRetryMengirimAction() {
+        show({{SCREEN}}UiState(isLoading = false, error = UiText.Dynamic("Gagal memuat")))
+
+        rule.onNodeWithText("Gagal memuat").assertIsDisplayed()
+        rule.onNodeWithTag(StateTestTags.RETRY).performClick()
+        assertEquals(listOf<{{SCREEN}}Action>({{SCREEN}}Action.RetryClicked), actions)
+    }
+
+    @Test
+    fun konten_klikItemMengirimAction() {
+        show({{SCREEN}}UiState(isLoading = false, items = listOf({{ENTITY}}(id = 3, name = "Contoh"))))
+
+        rule.onNodeWithTag({{SCREEN}}TestTags.LIST).assertIsDisplayed()
+        rule.onNodeWithText("Contoh").performClick()
+        assertEquals(listOf<{{SCREEN}}Action>({{SCREEN}}Action.ItemClicked(3)), actions)
+    }
+}

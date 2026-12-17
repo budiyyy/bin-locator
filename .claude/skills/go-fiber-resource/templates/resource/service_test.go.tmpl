@@ -1,0 +1,126 @@
+package usecase
+
+import (
+	"context"
+	"errors"
+	"sort"
+	"testing"
+	"time"
+
+	"{{MODULE}}/internal/domain"
+)
+
+// fake{{ENTITY}}Repo adalah {{ENTITY}}Repository in-memory untuk test use case.
+type fake{{ENTITY}}Repo struct {
+	rows   map[int64]domain.{{ENTITY}}
+	nextID int64
+}
+
+func newFake{{ENTITY}}Repo() *fake{{ENTITY}}Repo {
+	return &fake{{ENTITY}}Repo{rows: map[int64]domain.{{ENTITY}}{}}
+}
+
+func (f *fake{{ENTITY}}Repo) List(context.Context) ([]domain.{{ENTITY}}, error) {
+	out := make([]domain.{{ENTITY}}, 0, len(f.rows))
+	for _, x := range f.rows {
+		out = append(out, x)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
+	return out, nil
+}
+
+func (f *fake{{ENTITY}}Repo) FindByID(_ context.Context, id int64) (domain.{{ENTITY}}, error) {
+	x, ok := f.rows[id]
+	if !ok {
+		return domain.{{ENTITY}}{}, domain.ErrNoRecord
+	}
+	return x, nil
+}
+
+// TODO(skill): sinkronkan pemetaan field Input → entitas dengan adapter sqlite.
+func (f *fake{{ENTITY}}Repo) Create(_ context.Context, in domain.{{ENTITY}}Input, now time.Time) (domain.{{ENTITY}}, error) {
+	f.nextID++
+	x := domain.{{ENTITY}}{ID: f.nextID, Name: in.Name, CreatedAt: now, UpdatedAt: now}
+	f.rows[x.ID] = x
+	return x, nil
+}
+
+func (f *fake{{ENTITY}}Repo) Update(_ context.Context, id int64, in domain.{{ENTITY}}Input, now time.Time) (domain.{{ENTITY}}, error) {
+	x, ok := f.rows[id]
+	if !ok {
+		return domain.{{ENTITY}}{}, domain.ErrNoRecord
+	}
+	x.Name, x.UpdatedAt = in.Name, now
+	f.rows[id] = x
+	return x, nil
+}
+
+func (f *fake{{ENTITY}}Repo) Delete(_ context.Context, id int64) error {
+	if _, ok := f.rows[id]; !ok {
+		return domain.ErrNoRecord
+	}
+	delete(f.rows, id)
+	return nil
+}
+
+func new{{ENTITY}}ServiceForTest() (*{{ENTITY}}Service, *fake{{ENTITY}}Repo) {
+	repo := newFake{{ENTITY}}Repo()
+	return New{{ENTITY}}Service(repo, fixedClock{testNow}), repo
+}
+
+func Test{{ENTITY}}Service_CreateValid(t *testing.T) {
+	svc, repo := new{{ENTITY}}ServiceForTest()
+	x, err := svc.Create(context.Background(), domain.{{ENTITY}}Input{Name: "  Contoh  "})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if x.Name != "Contoh" || !x.CreatedAt.Equal(testNow) {
+		t.Fatalf("dapat %+v", x)
+	}
+	if len(repo.rows) != 1 {
+		t.Fatalf("ingin 1 baris tersimpan, dapat %d", len(repo.rows))
+	}
+}
+
+func Test{{ENTITY}}Service_CreateInvalidTidakMenyimpan(t *testing.T) {
+	svc, repo := new{{ENTITY}}ServiceForTest()
+	_, err := svc.Create(context.Background(), domain.{{ENTITY}}Input{Name: ""})
+	if domain.CodeOf(err) != domain.CodeValidation {
+		t.Fatalf("ingin VALIDATION_ERROR, dapat %v", err)
+	}
+	if len(repo.rows) != 0 {
+		t.Fatal("input tidak valid tidak boleh disimpan")
+	}
+}
+
+func Test{{ENTITY}}Service_GetTidakAda(t *testing.T) {
+	svc, _ := new{{ENTITY}}ServiceForTest()
+	_, err := svc.Get(context.Background(), 99)
+	var de *domain.Error
+	if !errors.As(err, &de) || de.Code != domain.CodeNotFound || de.Message != msg{{ENTITY}}NotFound {
+		t.Fatalf("ingin NOT_FOUND %q, dapat %v", msg{{ENTITY}}NotFound, err)
+	}
+}
+
+func Test{{ENTITY}}Service_UpdateTidakAda(t *testing.T) {
+	svc, _ := new{{ENTITY}}ServiceForTest()
+	_, err := svc.Update(context.Background(), 99, domain.{{ENTITY}}Input{Name: "Baru"})
+	if domain.CodeOf(err) != domain.CodeNotFound {
+		t.Fatalf("ingin NOT_FOUND, dapat %v", err)
+	}
+}
+
+func Test{{ENTITY}}Service_Delete(t *testing.T) {
+	svc, _ := new{{ENTITY}}ServiceForTest()
+	ctx := context.Background()
+	x, _ := svc.Create(ctx, domain.{{ENTITY}}Input{Name: "Contoh"})
+	if err := svc.Delete(ctx, x.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.Get(ctx, x.ID); domain.CodeOf(err) != domain.CodeNotFound {
+		t.Fatalf("setelah dihapus harus NOT_FOUND, dapat %v", err)
+	}
+	if err := svc.Delete(ctx, x.ID); domain.CodeOf(err) != domain.CodeNotFound {
+		t.Fatalf("hapus dua kali harus NOT_FOUND, dapat %v", err)
+	}
+}

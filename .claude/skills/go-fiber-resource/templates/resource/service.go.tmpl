@@ -1,0 +1,80 @@
+package usecase
+
+import (
+	"context"
+	"time"
+
+	"{{MODULE}}/internal/domain"
+)
+
+// {{ENTITY}}Repository adalah port penyimpanan {{LABEL_LOWER}}; diimplementasikan di adapter/sqlite.
+// TODO(skill): tambahkan method yang dibutuhkan aturan bisnis (mis. FindByCode, CountBy...).
+type {{ENTITY}}Repository interface {
+	List(ctx context.Context) ([]domain.{{ENTITY}}, error)
+	// FindByID mengembalikan domain.ErrNoRecord bila id tidak ada.
+	FindByID(ctx context.Context, id int64) (domain.{{ENTITY}}, error)
+	Create(ctx context.Context, in domain.{{ENTITY}}Input, now time.Time) (domain.{{ENTITY}}, error)
+	// Update mengembalikan domain.ErrNoRecord bila id tidak ada.
+	Update(ctx context.Context, id int64, in domain.{{ENTITY}}Input, now time.Time) (domain.{{ENTITY}}, error)
+	// Delete mengembalikan domain.ErrNoRecord bila id tidak ada.
+	Delete(ctx context.Context, id int64) error
+}
+
+const msg{{ENTITY}}NotFound = "{{LABEL}} tidak ditemukan"
+
+// {{ENTITY}}Service berisi use case {{LABEL_LOWER}}. Semua aturan bisnis {{LABEL_LOWER}} ada di sini atau di domain.
+type {{ENTITY}}Service struct {
+	repo  {{ENTITY}}Repository
+	clock Clock
+}
+
+// New{{ENTITY}}Service merakit {{ENTITY}}Service.
+func New{{ENTITY}}Service(repo {{ENTITY}}Repository, clock Clock) *{{ENTITY}}Service {
+	return &{{ENTITY}}Service{repo: repo, clock: clock}
+}
+
+// List mengembalikan semua {{LABEL_LOWER}}.
+func (s *{{ENTITY}}Service) List(ctx context.Context) ([]domain.{{ENTITY}}, error) {
+	return s.repo.List(ctx)
+}
+
+// Get mengembalikan satu {{LABEL_LOWER}}, atau NOT_FOUND.
+func (s *{{ENTITY}}Service) Get(ctx context.Context, id int64) (domain.{{ENTITY}}, error) {
+	x, err := s.repo.FindByID(ctx, id)
+	if err != nil {
+		return domain.{{ENTITY}}{}, notFoundIf(err, msg{{ENTITY}}NotFound)
+	}
+	return x, nil
+}
+
+// Create memvalidasi lalu menyimpan {{LABEL_LOWER}} baru.
+func (s *{{ENTITY}}Service) Create(ctx context.Context, in domain.{{ENTITY}}Input) (domain.{{ENTITY}}, error) {
+	in, err := in.Clean()
+	if err != nil {
+		return domain.{{ENTITY}}{}, err
+	}
+	// TODO(skill): cek keunikan & aturan bisnis lain (docs/tech.md §3.3), mis.
+	//   return domain.{{ENTITY}}{}, domain.Duplicate("code", "Kode sudah dipakai")
+	return s.repo.Create(ctx, in, s.clock.Now())
+}
+
+// Update memvalidasi lalu mengganti seluruh field {{LABEL_LOWER}} (PUT).
+func (s *{{ENTITY}}Service) Update(ctx context.Context, id int64, in domain.{{ENTITY}}Input) (domain.{{ENTITY}}, error) {
+	in, err := in.Clean()
+	if err != nil {
+		return domain.{{ENTITY}}{}, err
+	}
+	// TODO(skill): cek keunikan & aturan bisnis lain (docs/tech.md §3.3).
+	x, err := s.repo.Update(ctx, id, in, s.clock.Now())
+	if err != nil {
+		return domain.{{ENTITY}}{}, notFoundIf(err, msg{{ENTITY}}NotFound)
+	}
+	return x, nil
+}
+
+// Delete menghapus {{LABEL_LOWER}}.
+func (s *{{ENTITY}}Service) Delete(ctx context.Context, id int64) error {
+	// TODO(skill): tolak bila masih dipakai (RESTRICT, docs/erd.md §3), mis.
+	//   return domain.InUse("{{LABEL}} masih dipakai oleh 3 data lain")
+	return notFoundIf(s.repo.Delete(ctx, id), msg{{ENTITY}}NotFound)
+}

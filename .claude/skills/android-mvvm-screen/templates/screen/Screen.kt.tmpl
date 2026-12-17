@@ -1,0 +1,104 @@
+package {{PACKAGE}}.feature.{{FEATURE_PKG}}
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import {{PACKAGE}}.R
+import {{PACKAGE}}.domain.model.{{ENTITY}}
+import {{PACKAGE}}.ui.component.EmptyState
+import {{PACKAGE}}.ui.component.ErrorState
+import {{PACKAGE}}.ui.component.LoadingState
+import {{PACKAGE}}.ui.text.UiText
+import {{PACKAGE}}.ui.text.asString
+
+object {{SCREEN}}TestTags {
+    const val LIST = "{{SCREEN_SNAKE}}:list"
+}
+
+/** Stateless: hanya (state, onAction). Tanpa ViewModel, NavController, atau Flow. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun {{SCREEN}}Screen(
+    state: {{SCREEN}}UiState,
+    onAction: ({{SCREEN}}Action) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Scaffold(
+        modifier = modifier,
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.{{SCREEN_SNAKE}}_title)) }) },
+        // TODO(skill): aksi utama di bottomBar / floatingActionButton (zona ibu jari, ui-checklist §0).
+    ) { padding ->
+        val contentModifier = Modifier.fillMaxSize().padding(padding)
+        val error = state.error
+        when {
+            state.isLoading && state.items.isEmpty() -> LoadingState(contentModifier)
+            error != null && state.items.isEmpty() -> ErrorState(
+                message = error.asString(),
+                onRetry = { onAction({{SCREEN}}Action.RetryClicked) },
+                modifier = contentModifier,
+            )
+            state.items.isEmpty() -> EmptyState(
+                text = stringResource(R.string.{{SCREEN_SNAKE}}_empty),
+                modifier = contentModifier,
+            )
+            else -> LazyColumn(contentModifier.testTag({{SCREEN}}TestTags.LIST)) {
+                items(state.items, key = { it.id }) { item ->
+                    // TODO(skill): tampilkan field sesuai ui-checklist (mis. LocationBadge).
+                    ListItem(
+                        headlineContent = { Text(item.name) },
+                        modifier = Modifier.clickable { onAction({{SCREEN}}Action.ItemClicked(item.id)) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+private val previewItems = listOf({{ENTITY}}(id = 1, name = "Contoh 1"), {{ENTITY}}(id = 2, name = "Contoh 2"))
+
+@PreviewLightDark
+@Composable
+private fun {{SCREEN}}ContentPreview() = MaterialTheme {
+    {{SCREEN}}Screen(state = {{SCREEN}}UiState(isLoading = false, items = previewItems), onAction = {})
+}
+
+@PreviewLightDark
+@Composable
+private fun {{SCREEN}}LoadingPreview() = MaterialTheme {
+    {{SCREEN}}Screen(state = {{SCREEN}}UiState(isLoading = true), onAction = {})
+}
+
+@PreviewLightDark
+@Composable
+private fun {{SCREEN}}EmptyPreview() = MaterialTheme {
+    {{SCREEN}}Screen(state = {{SCREEN}}UiState(isLoading = false), onAction = {})
+}
+
+@PreviewLightDark
+@Composable
+private fun {{SCREEN}}ErrorPreview() = MaterialTheme {
+    {{SCREEN}}Screen(
+        state = {{SCREEN}}UiState(isLoading = false, error = UiText.Dynamic("Tidak dapat terhubung ke server.")),
+        onAction = {},
+    )
+}
+
+@Preview(fontScale = 2f)
+@Composable
+private fun {{SCREEN}}LargeFontPreview() = MaterialTheme {
+    {{SCREEN}}Screen(state = {{SCREEN}}UiState(isLoading = false, items = previewItems), onAction = {})
+}

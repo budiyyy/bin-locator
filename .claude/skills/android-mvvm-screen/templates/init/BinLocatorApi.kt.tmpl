@@ -1,0 +1,13 @@
+package {{PACKAGE}}.data.remote
+
+/**
+ * Endpoint backend (docs/api-contract.md). Base URL: BuildConfig.API_BASE_URL (…/api/v1/).
+ * Setiap method mengembalikan DataResponse<…Dto> dan dipanggil lewat safeApiCall di RepositoryImpl.
+ *
+ * Contoh:
+ *   @GET("items/{id}")
+ *   suspend fun getItem(@Path("id") id: Long): DataResponse<ItemDto>
+ */
+interface BinLocatorApi {
+    // scaffold:api — tambahkan method endpoint di bawah baris ini.
+}
